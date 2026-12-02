@@ -6,22 +6,14 @@
 //
 
 import SafariServices
-import os.log
 
+// Required as the extension's NSExtensionPrincipalClass. The extension does all of its
+// work in JavaScript and never calls browser.runtime.sendNativeMessage, so any request
+// that does arrive is simply completed with no response.
 class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
 
     func beginRequest(with context: NSExtensionContext) {
-        let request = context.inputItems.first as? NSExtensionItem
-
-        let profile = request?.userInfo?[SFExtensionProfileKey] as? UUID
-        let message = request?.userInfo?[SFExtensionMessageKey]
-
-        os_log(.default, "Received message from browser.runtime.sendNativeMessage: %@ (profile: %@)", String(describing: message), profile?.uuidString ?? "none")
-
-        let response = NSExtensionItem()
-        response.userInfo = [ SFExtensionMessageKey: [ "echo": message ] ]
-
-        context.completeRequest(returningItems: [ response ], completionHandler: nil)
+        context.completeRequest(returningItems: nil, completionHandler: nil)
     }
 
 }

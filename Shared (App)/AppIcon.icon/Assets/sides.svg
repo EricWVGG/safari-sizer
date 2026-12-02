@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Left- and right-pointing arrows flanking the circle: a shaft as thick as the
+       circle's stroke, ending in a sharp triangular head -->
+  <g fill="#FFFFFF">
+    <path d="M198 482 H152 V432 L52 512 L152 592 V542 H198 Z" />
+    <path d="M826 482 H872 V432 L972 512 L872 592 V542 H826 Z" />
+  </g>
+</svg>

@@ -9,7 +9,9 @@ import Cocoa
 import SafariServices
 import WebKit
 
-let extensionBundleIdentifier = "wvgg.safari-sizer.Extension"
+// The extension's bundle ID is always the app's bundle ID plus ".Extension",
+// so derive it rather than hard-coding a second copy that can drift.
+let extensionBundleIdentifier = (Bundle.main.bundleIdentifier ?? "com.whiskyvangoghgo.safari-sizer") + ".Extension"
 
 class ViewController: NSViewController, WKNavigationDelegate, WKScriptMessageHandler {
 
@@ -22,15 +24,20 @@ class ViewController: NSViewController, WKNavigationDelegate, WKScriptMessageHan
 
         self.webView.configuration.userContentController.add(self, name: "controller")
 
-        self.webView.loadFileURL(Bundle.main.url(forResource: "Main", withExtension: "html")!, allowingReadAccessTo: Bundle.main.resourceURL!)
+        guard let pageURL = Bundle.main.url(forResource: "Main", withExtension: "html"),
+              let resourceURL = Bundle.main.resourceURL else {
+            return
+        }
+        self.webView.loadFileURL(pageURL, allowingReadAccessTo: resourceURL)
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         webView.evaluateJavaScript("show('mac')")
 
         SFSafariExtensionManager.getStateOfSafariExtension(withIdentifier: extensionBundleIdentifier) { (state, error) in
+            // If the state can't be read, leave the page on its "unknown state" message,
+            // which already tells the user where to turn the extension on.
             guard let state = state, error == nil else {
-                // Insert code to inform the user that something went wrong.
                 return
             }
 
@@ -41,19 +48,31 @@ class ViewController: NSViewController, WKNavigationDelegate, WKScriptMessageHan
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        if (message.body as! String != "open-preferences") {
+        guard let body = message.body as? String, body == "open-preferences" else {
             return
         }
 
         SFSafariApplication.showPreferencesForExtension(withIdentifier: extensionBundleIdentifier) { error in
-            guard error == nil else {
-                // Insert code to inform the user that something went wrong.
-                return
-            }
-
             DispatchQueue.main.async {
-                NSApp.terminate(self)
+                if let error {
+                    self.showOpenSettingsError(error)
+                } else {
+                    NSApp.terminate(self)
+                }
             }
+        }
+    }
+
+    private func showOpenSettingsError(_ error: Error) {
+        let alert = NSAlert()
+        alert.messageText = "Couldn’t open Safari Settings"
+        alert.informativeText = "Open Safari, choose Safari > Settings, then turn on Sizer for Safari in the Extensions section.\n\n\(error.localizedDescription)"
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: "OK")
+        if let window = view.window {
+            alert.beginSheetModal(for: window)
+        } else {
+            alert.runModal()
         }
     }
 
