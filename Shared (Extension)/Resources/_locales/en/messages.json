@@ -1,0 +1,10 @@
+{
+    "extension_name": {
+        "message": "Safari Sizer",
+        "description": "The display name for the extension."
+    },
+    "extension_description": {
+        "message": "Resize the Safari window to preset viewport widths.",
+        "description": "Description of what the extension does."
+    }
+}
