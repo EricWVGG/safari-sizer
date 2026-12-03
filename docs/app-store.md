@@ -1,30 +1,31 @@
 # Mac App Store readiness — Sizer for Safari
 
 ## Context
-What's missing before Sizer for Safari can be published to the Mac App Store. Audit of the project (targets, build settings, assets, manifest, container app) found the gaps below.
+What's missing before Sizer for Safari can be published to the Mac App Store. Audit of the project (targets, build settings, assets, manifest, container app) found the gaps below. Updated after the rename (Safari Sizer → Sizer for Safari) and the new Icon Composer app icon.
 
-## Hard blockers (upload/validation will fail)
-1. **App icon is empty** — `Shared (App)/Assets.xcassets/AppIcon.appiconset/Contents.json` has 10 slots and no image files. App Store validation requires a full macOS icon set (incl. 512@2x / 1024px). Fix: add icon PNGs (or an Icon Composer `.icon`).
-2. **No `LSApplicationCategoryType`** — `INFOPLIST_KEY_LSApplicationCategoryType` is empty on `safari-sizer (macOS)`. Mac App Store uploads are rejected without it. Fix: set to `public.app-category.developer-tools`.
+## Done
+- **App icon** — the empty `AppIcon.appiconset` was replaced by an Icon Composer icon, `Shared (App)/AppIcon.icon` (arrow + sides + dial layers, light/dark gradient fills, macOS only). It's included in the `safari-sizer (macOS)` target, and `ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon` picks it up.
+- **App name** — user-facing name is now "Sizer for Safari" everywhere: `INFOPLIST_KEY_CFBundleDisplayName` (app: "Sizer for Safari", extension: "Sizer for Safari Extension"), `macOS (App)/InfoPlist.xcstrings` (`CFBundleName` / `CFBundleDisplayName`), the window title and status text in the SwiftUI container app (`SizerApp.swift`, `ContentView.swift`), `options.html` title, and `extension_name` in `_locales/en/messages.json`. `PRODUCT_NAME` is still `safari-sizer` (only affects the `.app`/`.appex` filenames, not what users see).
+- **`LSApplicationCategoryType`** — set to `public.app-category.developer-tools`.
+- **Container app rewritten in SwiftUI** — the template's storyboard + `WKWebView` + HTML page (`AppDelegate.swift`, `Main.storyboard`, `ViewController.swift`, `Main.html`, `Script.js`, `Style.css`, `Icon.png`) was replaced by `macOS (App)/SizerApp.swift` (a single fixed-size `Window`) and `Shared (App)/ContentView.swift`. It shows the app icon, whether the extension is on (re-checked whenever the app comes to the front), the "Quit and Open Safari Settings…" button (with an alert if Settings can't be opened), and the privacy policy link. WebKit is no longer linked. `SafariWebExtensionHandler.swift` no longer echoes; it just completes the request.
+- **`INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO`** — set on the app target.
+- **`INFOPLIST_KEY_NSHumanReadableCopyright`** — set on both targets ("Copyright © 2026 Eric Jacobsen. All rights reserved.").
+- **Bundle ID** — now `com.whiskyvangoghgo.safari-sizer` (extension: `com.whiskyvangoghgo.safari-sizer.Extension`). `ContentView.swift` derives `extensionBundleIdentifier` from `Bundle.main.bundleIdentifier`, so the two can't get out of sync.
+- **`PrivacyInfo.xcprivacy`** — added to the app target, declaring no tracking, no collected data, and no required-reason APIs.
+- **Placeholder artwork** — the template's lightning-bolt PNGs were replaced with renders of the new `AppIcon.icon`: `Shared (Extension)/Resources/images/icon-48/96/128/256/512.png` (extension icons in Safari Settings, matching the sizes listed in `manifest.json`; the unused `icon-64.png` was deleted). `toolbar-icon.svg` is the toolbar arrow, not the app icon, so it's unchanged. The empty template `LargeIcon.imageset` was deleted from `Assets.xcassets`.
 
-## Likely App Review rejections
-3. **Placeholder artwork** — `Shared (App)/Resources/Icon.png` and `Shared (Extension)/Resources/images/icon-*.png` are the Xcode template's lightning-bolt icon. Replace with real artwork (same design as #1). `LargeIcon.imageset` is also empty/unused.
-4. **Template leftovers in container app** — `Shared (App)/ViewController.swift`: `message.body as! String` force cast, "Insert code to inform the user…" stubs with no error handling. `SafariWebExtensionHandler.swift` is the unused echo template. Not blockers alone, but clean up.
-
-## Recommended (not strictly blocking)
-5. Set `INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO` (avoids export-compliance prompt each upload).
-6. Remove `ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES` from the app target — unused entitlement (app only loads a local HTML file).
-7. Set `INFOPLIST_KEY_NSHumanReadableCopyright`.
-8. Consider bundle ID `com.whiskyvangoghgo.safari-sizer` (current `wvgg.safari-sizer` works but must be registered; can't change after first release). Must update `extensionBundleIdentifier` in `ViewController.swift` to match.
-9. `PrivacyInfo.xcprivacy` — not required today (no required-reason native APIs; storage is `browser.storage.local`), but cheap to add declaring no data collection.
+  To regenerate the icon PNGs after editing the icon: Icon Composer → File → Export at each size, or build the app and render its icon with `NSWorkspace.shared.icon(forFile:)` at each pixel size (the built `AppIcon.icns` only goes up to 256px; the larger Liquid Glass renders live in `Assets.car`). Xcode's `ictool` doesn't have an export option.
+- **Network entitlement removed** — `ENABLE_OUTGOING_NETWORK_CONNECTIONS` is gone from the app target now that there's no `WKWebView` (a sandboxed web view can't launch its helper processes without `com.apple.security.network.client` and shows a blank window — don't reintroduce a web view without it). The privacy policy `Link` opens in the default browser, which needs no entitlement. The app's only entitlements are the sandbox and user-selected read-only files.
 
 ## Outside Xcode (App Store Connect)
-- Paid Apple Developer Program membership, App ID + app record in App Store Connect
-- Privacy policy URL (required for all apps), support URL
+- Paid Apple Developer Program membership, App ID (`com.whiskyvangoghgo.safari-sizer`, plus the `.Extension` ID) + app record in App Store Connect named "Sizer for Safari"
+- Privacy policy URL: https://gist.github.com/EricWVGG/0525242997e7c5a87e08aef9733590dd (text in `docs/privacy.md`; also linked from the container app window and the extension's Settings page)
+- Support URL
 - Screenshots (Mac, e.g. 2880×1800), description, keywords, age rating
-- App Privacy questionnaire → "Data Not Collected"
+- App Privacy questionnaire → "Data Not Collected" (matches `PrivacyInfo.xcprivacy`)
 - Archive with Release config, Distribute → App Store Connect
 
 ## Verification
 - Product → Archive, then Validate App in Organizer — must pass with no errors.
-- Run app, confirm icon shows in Dock/Finder and extension toggles in Safari Settings.
+- Run app, confirm the new icon shows in Dock/Finder in both light and dark mode, the menu bar reads "Sizer for Safari", and the container window shows the new artwork (not the lightning bolt).
+- In Safari → Settings → Extensions, confirm "Sizer for Safari" is listed with the new icon and toggles on/off.

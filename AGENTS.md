@@ -2,7 +2,7 @@
 
 A macOS-only Safari Web Extension (Manifest V3) that resizes the current Safari window to a preset **viewport** width (and, optionally, height). Click the toolbar button, pick a preset, and the window is resized so the page's `window.innerWidth` matches it. In "Width only" mode (the default) the height is left alone; in "Width and height" mode, presets that also carry a height resize the viewport's `window.innerHeight` too. Useful for checking responsive layouts at known device sizes.
 
-The Xcode project is the stock Safari Web Extension template, trimmed to macOS: a container app (`safari-sizer (macOS)`) that only exists to ship and explain the extension, and the extension itself (`safari-sizer Extension (macOS)`). All the real work happens in the extension's JavaScript.
+The Xcode project started as the stock Safari Web Extension template, trimmed to macOS: a small SwiftUI container app (`safari-sizer (macOS)`) that only exists to ship and explain the extension, and the extension itself (`safari-sizer Extension (macOS)`). All the real work happens in the extension's JavaScript.
 
 ## Features
 
@@ -35,7 +35,9 @@ The Xcode project is the stock Safari Web Extension template, trimmed to macOS: 
 | `Shared (Extension)/Resources/options.html/js` | Full-page settings editor. |
 | `Shared (Extension)/Resources/images/toolbar-icon.svg` | Toolbar icon (double-headed horizontal arrow). |
 | `Shared (Extension)/SafariWebExtensionHandler.swift` | Template native-messaging handler (unused). |
-| `Shared (App)/`, `macOS (App)/` | Template container app that tells the user how to enable the extension. |
+| `macOS (App)/SizerApp.swift` | SwiftUI `@main` app: a single fixed-size window (the app quits when it closes). |
+| `Shared (App)/ContentView.swift` | The container app's window: app icon, whether the extension is on, "Quit and Open Safari Settings…", and the privacy policy link. |
+| `Shared (App)/AppIcon.icon` | App icon (Icon Composer). The extension's `images/icon-*.png` are renders of it. |
 | `safari-sizer.xcodeproj/project.xcproj` | Project file (JSON-like format, not `project.pbxproj`). |
 
 ## How resizing works
@@ -53,7 +55,7 @@ Messages handled by the background: `resize`, `measure` (returns `innerWidth` or
 
 ## Conventions and gotchas
 
-- **Target membership is explicit.** The `Shared (Extension)` folder uses an `inclusions` list for `safari-sizer Extension (macOS)` in `project.xcproj`. New resource files are **not** bundled automatically; add them to that list. Xcode may need the project file touched (or reopened) before it picks up edits.
+- **Target membership is explicit.** The `Shared (Extension)` folder uses an `inclusions` list for `safari-sizer Extension (macOS)` in `project.xcproj`. New resource files are **not** bundled automatically; add them to that list. `Shared (App)` works the same way for `safari-sizer (macOS)` (`macOS (App)` includes everything). Xcode may need the project file touched (or reopened) before it picks up edits.
 - Plain JavaScript ES modules, no build step or dependencies. Use the `browser.*` namespace.
 - Presets are validated by `sanitize()` in `widths.js`: integer widths 200–10000 (required), deduped by width (first wins), sorted; an optional integer height 200–10000 (invalid/empty → `null`); descriptions trimmed and capped at 40 characters. Bare numbers are accepted for backward compatibility (no height, no label).
 - The width/height mode (`"width"` or `"both"`) is validated by `getMode()`/`setMode()` in `widths.js`, defaulting to `"width"` for anything else.
