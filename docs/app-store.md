@@ -19,8 +19,7 @@ What's missing before Sizer for Safari can be published to the Mac App Store. Au
 
 ## Outside Xcode (App Store Connect)
 - Paid Apple Developer Program membership, App ID (`com.whiskyvangoghgo.safari-sizer`, plus the `.Extension` ID) + app record in App Store Connect named "Sizer for Safari"
-- Privacy policy URL: https://gist.github.com/EricWVGG/0525242997e7c5a87e08aef9733590dd (text in `docs/privacy.md`; also linked from the container app window and the extension's Settings page)
-- Support URL
+- Privacy policy URL and Support URL: both https://gist.github.com/EricWVGG/0525242997e7c5a87e08aef9733590dd — the gist has a Contact section (sizer@wvgg.co) above the privacy policy. Text mirrored in `docs/privacy.md`; keep the two in sync. Also linked from the container app window and the extension's Settings page.
 - Screenshots (Mac, e.g. 2880×1800), description, keywords, age rating
 - App Privacy questionnaire → "Data Not Collected" (matches `PrivacyInfo.xcprivacy`)
 - Archive with Release config, Distribute → App Store Connect

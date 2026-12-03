@@ -72,6 +72,20 @@ There are no automated tests. Build with Xcode (or the `BuildProject` tool), the
 - Edits (including heights) and the mode persist across Safari relaunches and sync live between the popup and options page; Reset restores the defaults (no heights). Switching to "Width only" and back doesn't lose entered heights.
 - Not yet verified in Safari: that `windows.update` resizes the window, that full screen is reported as `state === "fullscreen"`, and that `executeScript` with `activeTab` still works after the popup has closed. If the last one fails, every resize is treated as approximate.
 
+## App Store releases
+
+See `docs/app-store.md` for the full checklist. Before preparing a new build for App Store Connect:
+
+- **Check the gist for changes.** The privacy policy and support page lives at https://gist.github.com/EricWVGG/0525242997e7c5a87e08aef9733590dd (it's both the Privacy Policy URL and the Support URL, and the app and options page link to it). `docs/privacy.md` is a copy of it, but the gist is edited directly on GitHub, so the two can drift. Compare them, and update `docs/privacy.md` to match the gist (not the other way round — the gist is the live version):
+
+  ```sh
+  curl -sf https://api.github.com/gists/0525242997e7c5a87e08aef9733590dd \
+    | python3 -c 'import json,sys; print(list(json.load(sys.stdin)["files"].values())[0]["content"])' \
+    | /usr/bin/diff - docs/privacy.md
+  ```
+
+  If the release changes what the app or extension does with data (new permissions, storage, network access), the policy text needs updating too — on the gist, by its owner — and the App Privacy answers in App Store Connect and `PrivacyInfo.xcprivacy` must still match it.
+
 ## Installation
 
 Requirements: macOS 26 or later, Xcode, Safari.
