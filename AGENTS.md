@@ -62,6 +62,20 @@ Messages handled by the background: `resize`, `measure` (returns `innerWidth` or
 - The editor commits a row when focus leaves the row (or on Enter; Escape reverts), never per keystroke, and avoids re-rendering while an input has focus.
 - macOS only; there are no iOS/iPadOS targets.
 
+## Versioning
+
+The version is CalVer, `YYYY.M.N`: the year, the month (no leading zero), and the commit's number within that month, starting at 1. For example, `2026.3.1` is the first commit in March 2026, `2026.3.2` the second.
+
+**Bump the version in every commit**, as part of the commit itself:
+
+1. Take the current version from `MARKETING_VERSION` in `project.xcproj`. If its year and month match today's date (local time), the new version is `YYYY.M.(N+1)`; otherwise it's `YYYY.M.1` for the current year and month.
+2. Set it in all five places, which must always match:
+   - `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` for **both** targets in `safari-sizer.xcodeproj/project.xcproj` (App Store Connect rejects an extension whose version differs from its app).
+   - `"version"` in `Shared (Extension)/Resources/manifest.json`.
+3. Include the bump in the same commit as the change.
+
+Versions must only ever increase: App Store Connect won't accept a build whose version is lower than, or the same as, one already uploaded. Gaps between released versions are fine. If you need to re-upload without code changes (e.g. a rejected upload), make a commit anyway so the version moves on.
+
 ## Testing
 
 There are no automated tests. Build with Xcode (or the `BuildProject` tool), then check manually in Safari:
