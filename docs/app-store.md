@@ -25,6 +25,9 @@ What's missing before Sizer for Safari can be published to the Mac App Store. Au
 - Archive with Release config, Distribute → App Store Connect
 
 ## Verification
-- Product → Archive, then Validate App in Organizer — must pass with no errors.
-- Run app, confirm the new icon shows in Dock/Finder in both light and dark mode, the menu bar reads "Sizer for Safari", and the container window shows the new artwork (not the lightning bolt).
-- In Safari → Settings → Extensions, confirm "Sizer for Safari" is listed with the new icon and toggles on/off.
+Passed on 2026-12-02 (version 2026.12.5):
+- [x] Product → Archive, then Validate App in Organizer — passed with no errors.
+- [x] The new icon looks right in light and dark mode.
+- [x] The menu bar reads "Sizer for Safari".
+- [x] In Safari → Settings → Extensions, "Sizer for Safari" is listed with the new icon and toggles on/off.
+- [x] In the app window, the status message matches the extension's state and updates after toggling it in Safari and switching back; "Quit and Open Safari Settings…" opens Safari's Extensions settings and quits the app; "Privacy Policy" opens the gist in the default browser.
