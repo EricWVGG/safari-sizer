@@ -90,6 +90,8 @@ There are no automated tests. Build with Xcode (or the `BuildProject` tool), the
 
 See `docs/app-store.md` for the full checklist. Before preparing a new build for App Store Connect:
 
+- **TODO before the first release: explain the yellow and green outlines somewhere users will see them.** In the popup (`highlight()` in `popup.js`, colors `--match` / `--below` in `popup.css`), a **green** outline marks the preset matching the current viewport width (±1px), and if none matches, a **yellow** outline marks the closest preset *narrower* than the current width. Both are width-only, even in "Width and height" mode. Nothing in the UI explains this yet. Decide where the explanation goes (e.g. the popup, the options page, the App Store description, or the gist), then remove this item.
+
 - **Check the gist for changes.** The privacy policy and support page lives at https://gist.github.com/EricWVGG/0525242997e7c5a87e08aef9733590dd (it's both the Privacy Policy URL and the Support URL, and the app and options page link to it). `docs/privacy.md` is a copy of it, but the gist is edited directly on GitHub, so the two can drift. Compare them, and update `docs/privacy.md` to match the gist (not the other way round — the gist is the live version):
 
   ```sh
