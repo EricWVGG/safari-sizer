@@ -71,7 +71,7 @@
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/safari-sizer.app", "id": "AF6359B330B74CDD00D1186F", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/Sizer for Safari.app", "id": "AF6359B330B74CDD00D1186F", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/safari-sizer Extension.appex", "id": "AF6359C830B74CDD00D1186F", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "safari-sizer (macOS)/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
       ],
     },
@@ -80,7 +80,7 @@
     {
       "name": "safari-sizer (macOS)",
       "id": "AF6359B230B74CDD00D1186F",
-      "product": "Products/safari-sizer.app",
+      "product": "Products/Sizer for Safari.app",
       "product-type": "application",
       "dependencies": [
         "safari-sizer Extension (macOS)",
@@ -99,7 +99,7 @@
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "2026.12.6",
+        "CURRENT_PROJECT_VERSION": "2026.12.7",
         "DEVELOPMENT_TEAM": "VFNEPQ7P7N",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_HARDENED_RUNTIME": "YES",
@@ -115,13 +115,13 @@
           "@executable_path/../Frameworks",
         ],
         "MACOSX_DEPLOYMENT_TARGET": "26.0",
-        "MARKETING_VERSION": "2026.12.6",
+        "MARKETING_VERSION": "2026.12.7",
         "OTHER_LDFLAGS": [
           "-framework",
           "SafariServices",
         ],
         "PRODUCT_BUNDLE_IDENTIFIER": "com.whiskyvangoghgo.safari-sizer",
-        "PRODUCT_NAME": "safari-sizer",
+        "PRODUCT_NAME": "Sizer for Safari",
         "REGISTER_APP_GROUPS": "YES",
         "SDKROOT": "macosx",
         "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
@@ -143,7 +143,7 @@
       ],
       "build-settings": {
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "2026.12.6",
+        "CURRENT_PROJECT_VERSION": "2026.12.7",
         "DEVELOPMENT_TEAM": "VFNEPQ7P7N",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_HARDENED_RUNTIME": "YES",
@@ -158,7 +158,7 @@
           "@executable_path/../../../../Frameworks",
         ],
         "MACOSX_DEPLOYMENT_TARGET": "26.0",
-        "MARKETING_VERSION": "2026.12.6",
+        "MARKETING_VERSION": "2026.12.7",
         "OTHER_LDFLAGS": [
           "-framework",
           "SafariServices",

@@ -113,4 +113,4 @@ Requirements: macOS 26 or later, Xcode, Safari.
 6. Allow the extension's permissions when Safari asks (it needs access to the current page to measure its viewport).
 7. Click the arrow icon in the Safari toolbar (add it via View → Customize Toolbar if it's hidden) and pick a width.
 
-To keep the extension installed between Xcode runs, copy the built `safari-sizer.app` to `/Applications` and launch it once. The built app is at `~/Library/Developer/Xcode/DerivedData/safari-sizer-<hash>/Build/Products/Debug/safari-sizer.app` (`Release/` for release builds); in Xcode, Product → Show Build Folder in Finder opens it, then go to `Products/Debug`.
+To keep the extension installed between Xcode runs, copy the built `Sizer for Safari.app` to `/Applications` and launch it once. The built app is at `~/Library/Developer/Xcode/DerivedData/safari-sizer-<hash>/Build/Products/Debug/Sizer for Safari.app` (`Release/` for release builds); in Xcode, Product → Show Build Folder in Finder opens it, then go to `Products/Debug`.
