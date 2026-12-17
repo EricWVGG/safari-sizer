@@ -28,6 +28,14 @@ struct ContentView: View {
                 .frame(width: 128, height: 128)
                 .accessibilityHidden(true)
 
+            Text("Tap the extension icon to resize your Safari\nwindow to the width of common devices.")
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text("An outline shows around the size class that is\nclosest (>=) to the current window viewport —\nyellow if larger, green if exactly the same size.")
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
             Text(statusMessage)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -69,11 +77,11 @@ struct ContentView: View {
     private var statusMessage: LocalizedStringResource {
         switch isExtensionEnabled {
         case true?:
-            "The Sizer for Safari extension is currently on. You can turn it off in the Extensions section of Safari Settings."
+            "The Sizer for Safari extension is currently on.\nYou can turn it off in the Extensions section of Safari Settings."
         case false?:
-            "The Sizer for Safari extension is currently off. You can turn it on in the Extensions section of Safari Settings."
+            "The Sizer for Safari extension is currently off.\nYou can turn it on in the Extensions section of Safari Settings."
         case nil:
-            "You can turn on the Sizer for Safari extension in the Extensions section of Safari Settings."
+            "You can turn on the Sizer for Safari extension in\nthe Extensions section of Safari Settings."
         }
     }
 

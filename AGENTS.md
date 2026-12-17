@@ -39,6 +39,8 @@ The Xcode project started as the stock Safari Web Extension template, trimmed to
 | `Shared (App)/ContentView.swift` | The container app's window: app icon, whether the extension is on, "Quit and Open Safari Settings…", and the privacy policy link. |
 | `Shared (App)/AppIcon.icon` | App icon (Icon Composer). The extension's `images/icon-*.png` are renders of it. |
 | `safari-sizer.xcodeproj/project.xcproj` | Project file (JSON-like format, not `project.pbxproj`). |
+| `safari-sizer.xcodeproj/xcshareddata/xcschemes/safari-sizer (macOS).xcscheme` | Shared scheme. Its Run pre-action calls `scripts/safari-reset.sh` on the just-built app (log: `$TMPDIR/safari-sizer-reset.log`). |
+| `scripts/safari-reset.sh` | Unregisters every other copy of the app from LaunchServices/PluginKit so Safari lists only one Sizer for Safari. Run by hand with `debug`, `release`, or an `.app` path. |
 
 ## How resizing works
 
@@ -116,4 +118,4 @@ Requirements: macOS 26 or later, Xcode, Safari.
 6. Allow the extension's permissions when Safari asks (it needs access to the current page to measure its viewport).
 7. Click the arrow icon in the Safari toolbar (add it via View → Customize Toolbar if it's hidden) and pick a width.
 
-To keep the extension installed between Xcode runs, copy the built `Sizer for Safari.app` to `/Applications` and launch it once. The built app is at `~/Library/Developer/Xcode/DerivedData/safari-sizer-<hash>/Build/Products/Debug/Sizer for Safari.app` (`Release/` for release builds); in Xcode, Product → Show Build Folder in Finder opens it, then go to `Products/Debug`.
+To keep the extension installed between Xcode runs, copy the built `Sizer for Safari.app` to `/Applications` and launch it once. The built app is at `~/Library/Developer/Xcode/DerivedData/safari-sizer-<hash>/Build/Products/Debug/Sizer for Safari.app` (`Release/` for release builds); in Xcode, Product → Show Build Folder in Finder opens it, then go to `Products/Debug`. The next Run from Xcode unregisters that copy (it isn't deleted); launch it again to bring it back.
