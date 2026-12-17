@@ -79,10 +79,27 @@ function showStatus(text, isError = false) {
     status.classList.toggle("error", isError);
 }
 
+let measuring = false;
+let measured = false;
+
 async function refreshNow() {
-    if (!tab) return;
-    showNow(await browser.runtime.sendMessage({ type: "measure", tabId: tab.id }));
+    if (!tab || measuring) return;
+    measuring = true;
+    try {
+        const result = await browser.runtime.sendMessage({ type: "measure", tabId: tab.id });
+        // Only touch the DOM when the width changed.
+        if (!measured || result !== currentWidth) showNow(result);
+        measured = true;
+    } finally {
+        measuring = false;
+    }
 }
+
+// Keep "Now" live if the window is resized while the popup stays open. The
+// popup can't observe the page's viewport directly, so poll the background.
+setInterval(() => {
+    if (!busy && !document.hidden) refreshNow();
+}, 250);
 
 // The background acknowledges as soon as the resize is queued, then finishes
 // on its own; failures show up as a toolbar badge and in the next popup.

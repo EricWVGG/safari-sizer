@@ -6,7 +6,7 @@ The Xcode project started as the stock Safari Web Extension template, trimmed to
 
 ## Features
 
-- **Toolbar popup** with a button for each preset, showing its width (and height, in "Width and height" mode, when the preset has one) and description. The current viewport width ("Now: 1187px") is shown and the matching preset is highlighted — the outline is always width-based, regardless of mode.
+- **Toolbar popup** with a button for each preset, showing its width (and height, in "Width and height" mode, when the preset has one) and description. The current viewport width ("Now: 1187px") is shown, updating live if the window is resized while the popup is open, and the matching preset is highlighted — the outline is always width-based, regardless of mode.
 - **Width only / Width and height toggle**, shown in the popup (under the header) and on the options page, always in sync. Defaults to "Width only". In "Width and height" mode, clicking a preset without a height still only adjusts the width.
 - **The popup closes as soon as a preset is clicked**; the resize finishes in the background script.
 - **Editable presets**: width (required) + optional height + optional description. Edit them in the popup (Edit toggle) or on the full-page options page (Safari Settings → Extensions → Sizer for Safari → Settings, or the popup's "Settings…" link). Both stay in sync live. The height column is hidden while in "Width only" mode, but any heights already entered are kept.
