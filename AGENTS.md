@@ -60,6 +60,7 @@ Messages handled by the background: `resize`, `measure` (returns `innerWidth` or
 - Presets are validated by `sanitize()` in `widths.js`: integer widths 200–10000 (required), deduped by width (first wins), sorted; an optional integer height 200–10000 (invalid/empty → `null`); descriptions trimmed and capped at 40 characters. Bare numbers are accepted for backward compatibility (no height, no label).
 - The width/height mode (`"width"` or `"both"`) is validated by `getMode()`/`setMode()` in `widths.js`, defaulting to `"width"` for anything else.
 - The editor commits a row when focus leaves the row (or on Enter; Escape reverts), never per keystroke, and avoids re-rendering while an input has focus.
+- The popup must not find its tab with `tabs.query({ currentWindow: true })`: Safari returns the *focused* window, even when the popup was opened from another (unfocused) window's toolbar. Instead, `background.js` gives every tab its own popup URL (`popup.html?tab=<id>`, via `action.setPopup`), and `findTab()` in `popup.js` reads it, falling back to `currentWindow` only for untagged tabs.
 - macOS only; there are no iOS/iPadOS targets.
 
 ## Versioning

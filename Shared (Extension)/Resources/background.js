@@ -42,6 +42,36 @@ browser.windows.onRemoved?.addListener((windowId) => {
     else memoryCache.delete(key);
 });
 
+// --- per-tab popup ---------------------------------------------------------
+// In the popup, tabs.query({ currentWindow: true }) returns the *focused*
+// window's tab, even when the popup was opened from another window's toolbar.
+// So give each tab its own popup URL naming the tab; the toolbar button in
+// each window opens the popup for that window's active tab.
+
+function tagTab(tabId) {
+    if (tabId === undefined || tabId < 0) return;
+    browser.action.setPopup({ tabId, popup: `popup.html?tab=${tabId}` }).catch(() => {});
+}
+
+async function tagAllTabs() {
+    try {
+        for (const { id } of await browser.tabs.query({})) tagTab(id);
+    } catch (error) {
+        console.error("Failed to tag tabs", error);
+    }
+}
+
+browser.tabs.onCreated.addListener((tab) => tagTab(tab.id));
+browser.tabs.onActivated.addListener(({ tabId }) => tagTab(tabId));
+// Re-tag on navigation in case the browser resets tab-specific action settings.
+browser.tabs.onUpdated.addListener((tabId, changeInfo) => {
+    if (changeInfo.status) tagTab(tabId);
+});
+browser.tabs.onReplaced?.addListener((addedTabId) => tagTab(addedTabId));
+browser.runtime.onStartup?.addListener(tagAllTabs);
+browser.runtime.onInstalled?.addListener(tagAllTabs);
+tagAllTabs();
+
 // --- measuring -------------------------------------------------------------
 
 // Returns { inner, innerH } for the tab, or null if the page can't be scripted.

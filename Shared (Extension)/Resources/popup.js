@@ -131,7 +131,27 @@ onModeChanged((newMode) => {
     renderPresets(presetList);
 });
 
-[tab] = await browser.tabs.query({ active: true, currentWindow: true });
+// Find the tab this popup belongs to. `currentWindow` isn't reliable here:
+// clicking the toolbar button of an unfocused window opens the popup on that
+// window, but Safari still reports the focused window as current. So the
+// background gives every tab its own popup URL (`popup.html?tab=<id>`), and
+// the toolbar button in each window opens the one for that window's tab.
+// Falls back to `currentWindow` for tabs the background hasn't tagged yet.
+async function findTab() {
+    const param = new URLSearchParams(location.search).get("tab");
+    const tabId = param === null ? NaN : Number(param);
+    if (Number.isInteger(tabId)) {
+        try {
+            return await browser.tabs.get(tabId);
+        } catch {
+            // Tab is gone; fall through.
+        }
+    }
+    const [fallback] = await browser.tabs.query({ active: true, currentWindow: true });
+    return fallback;
+}
+
+tab = await findTab();
 [mode, presetList] = await Promise.all([getMode(), getPresets()]);
 renderPresets(presetList);
 await Promise.all([refreshNow(), showLastError()]);
