@@ -43,4 +43,6 @@ The project is a Manifest V3 Safari Web Extension wrapped in a small SwiftUI con
 
 Safari's `windows.update` sets the window's *outer* size, so the extension measures the difference between the outer window and the page's viewport and adjusts for it. Pages that can't be scripted (such as the Start Page) are resized approximately.
 
+Note that in the "popular devices" list, a bit of vertical space is trimmed off for the macOS menu and default dock height. (IMO, as a designer/developer, you should not be concerned with screen height in the first place; websites scroll.)
+
 See [`AGENTS.md`](AGENTS.md) for detailed notes on the architecture, conventions, versioning, and testing.
