@@ -99,7 +99,7 @@
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "2026.12.12",
+        "CURRENT_PROJECT_VERSION": "2026.12.13",
         "DEVELOPMENT_TEAM": "VFNEPQ7P7N",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_HARDENED_RUNTIME": "YES",
@@ -115,7 +115,7 @@
           "@executable_path/../Frameworks",
         ],
         "MACOSX_DEPLOYMENT_TARGET": "26.0",
-        "MARKETING_VERSION": "2026.12.12",
+        "MARKETING_VERSION": "2026.12.13",
         "OTHER_LDFLAGS": [
           "-framework",
           "SafariServices",
@@ -143,7 +143,7 @@
       ],
       "build-settings": {
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "2026.12.12",
+        "CURRENT_PROJECT_VERSION": "2026.12.13",
         "DEVELOPMENT_TEAM": "VFNEPQ7P7N",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_HARDENED_RUNTIME": "YES",
@@ -158,7 +158,7 @@
           "@executable_path/../../../../Frameworks",
         ],
         "MACOSX_DEPLOYMENT_TARGET": "26.0",
-        "MARKETING_VERSION": "2026.12.12",
+        "MARKETING_VERSION": "2026.12.13",
         "OTHER_LDFLAGS": [
           "-framework",
           "SafariServices",

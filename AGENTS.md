@@ -7,22 +7,24 @@ The Xcode project started as the stock Safari Web Extension template, trimmed to
 ## Features
 
 - **Toolbar popup** with a button for each preset, showing its width (and height, in "Width and height" mode, when the preset has one) and description. The matching preset is highlighted, updating live if the window is resized while the popup is open — the outline is always width-based, regardless of mode. If no preset matches, a non-clickable "this window" row (outlined green, showing the current width, or width × height in "Width and height" mode) is inserted between the closest narrower and closest wider presets, and one neighbour is outlined yellow per the "Measure by" setting.
-- **Measure by: min-width / max-width** radios in the editor (under the preset list, in both the popup and the options page). With min-width (the default) the yellow outline goes on the closest narrower preset; with max-width, on the closest wider one. "Reset to defaults" sets it back to min-width.
+- **Preset lists**: "Popular devices" (the default), "Tailwind", and "Bootstrap". A dropdown on the left of the popup header (and above the editor on the options page, kept in sync) picks the active list; the popup shows and the editor edits only that list.
+- **Measure by: min-width / max-width** radios in the editor (under the preset list, in both the popup and the options page). With min-width (the default) the yellow outline goes on the closest narrower preset; with max-width, on the closest wider one. "Reset to defaults" does not change it.
 - **Width only / Width and height toggle**, shown in the popup (under the header) and on the options page, always in sync. Defaults to "Width only". In "Width and height" mode, clicking a preset without a height still only adjusts the width.
 - **The popup closes as soon as a preset is clicked**; the resize finishes in the background script.
-- **Editable presets**: width (required) + optional height + optional description. Edit them in the popup (Edit toggle) or on the full-page options page (Safari Settings → Extensions → Sizer for Safari → Settings, or the popup's "Settings…" link). Both stay in sync live. The height column is hidden while in "Width only" mode, but any heights already entered are kept.
-- **Defaults** (no heights set):
+- **Editable presets**: width (required) + optional height + optional description. Adding, editing, and removing apply to the active list only; "Reset to defaults" restores only the active list to its factory presets. Edit them in the popup (Edit toggle) or on the full-page options page (Safari Settings → Extensions → Sizer for Safari → Settings, or the popup's "Settings…" link). Both stay in sync live. The height column is hidden while in "Width only" mode, but any heights already entered are kept.
+- **Defaults**: the factory lists are `PRESET_LISTS` in `widths.js`. Popular devices: 390 iPhone 17e, 669 iPhone Duo (portrait), 744 iPad Mini, 951 iPhone Duo (wide), 1200 Macbook Air, 1440 Macbook Pro 14", 1600 Macbook Pro 16" (each with a height). Tailwind and Bootstrap use their breakpoints, with heights derived from the width (xs/sm ×2.22, md ×1.33, lg/xl/2xl ×0.5625, rounded; "modern smartphones" 414 × 920):
 
-  | Width | Description |
-  | --- | --- |
-  | 669 | iPhone Duo (portrait) |
-  | 740 | iPhone Mini |
-  | 951 | iPhone Duo (wide) |
-  | 1200 | Macbook Air |
-  | 1440 | Macbook Pro 14" |
-  | 1600 | Macbook Pro 16" |
+  | Breakpoint | Tailwind | Bootstrap |
+  | --- | --- | --- |
+  | xs: low-end smartphones | 360 × 799 | 360 × 799 |
+  | modern smartphones | 414 × 920 | 414 × 920 |
+  | sm: phablets | 640 × 1421 | 576 × 1279 |
+  | md: tablets (portrait) | 768 × 1021 | 768 × 1021 |
+  | lg: tablets (landscape) / small laptops | 1024 × 576 | 992 × 558 |
+  | xl: desktops / standard laptops | 1280 × 720 | 1200 × 675 |
+  | 2xl: large desktops | 1536 × 864 | 1400 × 788 |
 
-- Presets, the mode, and the Measure by setting are stored per device in `browser.storage.local` (deliberately **not** synced between devices).
+- Presets (one storage key per list: `widths` for Popular devices, so pre-lists edits carry over, and `widths:<id>` for the others), the active list (`list`), the mode, and the Measure by setting are stored per device in `browser.storage.local` (deliberately **not** synced between devices).
 
 ## Layout
 
@@ -30,8 +32,8 @@ The Xcode project started as the stock Safari Web Extension template, trimmed to
 | --- | --- |
 | `Shared (Extension)/Resources/manifest.json` | MV3 manifest. Permissions: `storage`, `activeTab`, `scripting`. Declares the popup, background module, and `options_ui`. |
 | `Shared (Extension)/Resources/background.js` | Measures the page and resizes the window; serializes requests; reports failures. |
-| `Shared (Extension)/Resources/widths.js` | Preset model: `DEFAULT_PRESETS`, `getPresets`, `setPresets`, `resetPresets`, `sanitize`, `onPresetsChanged`; width/height mode: `MODES`, `getMode`, `setMode`, `onModeChanged`; Measure by: `MEASURES`, `getMeasure`, `setMeasure`, `resetMeasure`, `onMeasureChanged`. |
-| `Shared (Extension)/Resources/editor.js` | `mountEditor(container)`: the shared preset editor used by the popup and the options page. `mountModeToggle(container)`: the shared "Width only" / "Width and height" toggle. |
+| `Shared (Extension)/Resources/widths.js` | Preset model: `PRESET_LISTS`, `DEFAULT_LIST`, `getPresets`, `setPresets`, `resetPresets` (all default to the active list, or take a list id), `sanitize`, `onPresetsChanged` (fires with the active list's presets and id on edits or list switches); active list: `getList`, `setList`, `onListChanged`; width/height mode: `MODES`, `getMode`, `setMode`, `onModeChanged`; Measure by: `MEASURES`, `getMeasure`, `setMeasure`, `onMeasureChanged`. |
+| `Shared (Extension)/Resources/editor.js` | `mountEditor(container)`: the shared preset editor used by the popup and the options page. `mountModeToggle(container)`: the shared "Width only" / "Width and height" toggle. `mountListPicker(container)`: the shared preset list dropdown. |
 | `Shared (Extension)/Resources/popup.html/js/css` | Toolbar popup. `popup.css` also styles the editor and the options page. |
 | `Shared (Extension)/Resources/options.html/js` | Full-page settings editor. |
 | `Shared (Extension)/Resources/images/toolbar-icon.svg` | Toolbar icon (double-headed horizontal arrow). |
@@ -87,7 +89,7 @@ There are no automated tests. Build with Xcode (or the `BuildProject` tool), the
 - Each preset lands on the exact `innerWidth` (check in Web Inspector), with and without a sidebar, with and without a vertical scrollbar, and with the page zoomed.
 - In "Width and height" mode, a preset with a height also lands on the exact `innerHeight`; a preset without one only changes the width. The toolbar button outline always follows width, regardless of mode.
 - Full screen shows "Exit full screen to resize"; a preset wider/taller than the screen reports the actual size; the Start Page still resizes (approximately).
-- Edits (including heights) and the mode persist across Safari relaunches and sync live between the popup and options page; Reset restores the defaults (no heights). Switching to "Width only" and back doesn't lose entered heights.
+- Edits (including heights), the active list, and the mode persist across Safari relaunches and sync live between the popup and options page. Edits stay in their own list; Reset restores only the active list and leaves Measure by alone. Switching to "Width only" and back doesn't lose entered heights.
 - Not yet verified in Safari: that `windows.update` resizes the window, that full screen is reported as `state === "fullscreen"`, and that `executeScript` with `activeTab` still works after the popup has closed. If the last one fails, every resize is treated as approximate.
 
 ## App Store releases

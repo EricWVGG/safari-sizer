@@ -2,13 +2,14 @@ import {
     getPresets, onPresetsChanged, getMode, onModeChanged, MODES,
     getMeasure, onMeasureChanged, MEASURES,
 } from "./widths.js";
-import { mountEditor, mountModeToggle } from "./editor.js";
+import { mountEditor, mountModeToggle, mountListPicker } from "./editor.js";
 
 const presets = document.getElementById("presets");
 const editor = document.getElementById("editor");
 const editToggle = document.getElementById("edit-toggle");
 const status = document.getElementById("status");
 const modeContainer = document.getElementById("mode");
+const listContainer = document.getElementById("list");
 
 let tab = null;
 let currentSize = null; // { width, height } of the viewport, or null if unknown
@@ -162,6 +163,7 @@ editToggle.addEventListener("click", () => {
     }
 });
 
+mountListPicker(listContainer);
 mountModeToggle(modeContainer);
 onPresetsChanged(renderPresets);
 onModeChanged((newMode) => {

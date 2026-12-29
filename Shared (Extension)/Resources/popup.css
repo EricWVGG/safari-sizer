@@ -22,8 +22,17 @@ body {
 header {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
     margin-bottom: 8px;
+}
+
+/* Preset list dropdown (popup header and options page). */
+.list-picker {
+    font: inherit;
+}
+
+.list-row {
+    margin: 10px 0;
 }
 
 /* Segmented picker (radio inputs styled as a horizontal control), used for

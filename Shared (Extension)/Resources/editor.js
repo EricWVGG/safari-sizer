@@ -7,12 +7,14 @@ import {
     getPresets, setPresets, resetPresets, onPresetsChanged, sanitize,
     MIN_WIDTH, MAX_WIDTH, MAX_LABEL_LENGTH,
     MODES, getMode, setMode, onModeChanged,
-    MEASURES, getMeasure, setMeasure, resetMeasure, onMeasureChanged,
+    MEASURES, getMeasure, setMeasure, onMeasureChanged,
+    PRESET_LISTS, getList, setList, onListChanged,
 } from "./widths.js";
 
 export function mountEditor(container) {
     let current = [];
-    let pending = null; // external change that arrived while an input had focus
+    let listId = null; // the list `current` belongs to; edits are saved to it
+    let pending = null; // external change ({ presets, listId }) that arrived while an input had focus
     let saving = Promise.resolve();
 
     const root = document.createElement("div");
@@ -104,8 +106,9 @@ export function mountEditor(container) {
         return row;
     }
 
-    function render(presets) {
+    function render(presets, id = listId) {
         current = presets;
+        listId = id;
         pending = null;
 
         const list = document.createElement("ul");
@@ -116,8 +119,8 @@ export function mountEditor(container) {
         reset.className = "reset";
         reset.textContent = "Reset to defaults";
         reset.addEventListener("click", async () => {
-            const [presets] = await Promise.all([resetPresets(), resetMeasure()]);
-            render(presets);
+            const id = listId;
+            render(await resetPresets(id), id);
         });
 
         root.replaceChildren(list, makeRow({ width: "", height: "", label: "" }, true), measureToggle, reset);
@@ -133,23 +136,23 @@ export function mountEditor(container) {
             // dedupe, invalid entry, or a newly added row); this keeps focus put.
             const needsRender = !domShows(presets);
             current = presets; // set before saving so our own change event is ignored
-            await setPresets(presets);
+            await setPresets(presets, listId);
             if (needsRender) render(presets);
             if (refocusAdd) root.querySelector(".add-row .width")?.focus();
         });
         return saving;
     }
 
-    // Apply changes made elsewhere (other editor instance), but never yank
-    // the list out from under an input that has focus.
-    onPresetsChanged((presets) => {
-        if (sameList(presets, current)) return;
-        if (hasFocus()) pending = presets;
-        else render(presets);
+    // Apply changes made elsewhere (other editor instance, or switching to
+    // another list), but never yank the list out from under an input that has focus.
+    onPresetsChanged((presets, id) => {
+        if (id === listId && sameList(presets, current)) return;
+        if (hasFocus()) pending = { presets, listId: id };
+        else render(presets, id);
     });
     root.addEventListener("focusout", () => {
         setTimeout(() => {
-            if (pending && !hasFocus()) render(pending);
+            if (pending && !hasFocus()) render(pending.presets, pending.listId);
         });
     });
 
@@ -159,7 +162,7 @@ export function mountEditor(container) {
     onModeChanged(applyMode);
     getMode().then(applyMode);
 
-    getPresets().then(render);
+    getList().then(async (id) => render(await getPresets(id), id));
 }
 
 // "Measure by: [min-width | max-width]" segmented picker under the preset
@@ -198,6 +201,28 @@ function makeMeasureToggle() {
     onMeasureChanged(apply);
     getMeasure().then(apply);
     return root;
+}
+
+// Dropdown choosing the active preset list, shared by the popup and the
+// options page. Reflects (and writes) the global setting live.
+export function mountListPicker(container) {
+    const select = document.createElement("select");
+    select.className = "list-picker";
+    select.setAttribute("aria-label", "Preset list");
+    for (const { id, name } of PRESET_LISTS) {
+        const option = document.createElement("option");
+        option.value = id;
+        option.textContent = name;
+        select.append(option);
+    }
+    select.addEventListener("change", () => setList(select.value));
+    container.replaceChildren(select);
+
+    const apply = (listId) => {
+        select.value = listId;
+    };
+    onListChanged(apply);
+    getList().then(apply);
 }
 
 // Segmented "Width only" / "Width and height" toggle, shared by the popup and
