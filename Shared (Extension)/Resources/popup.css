@@ -22,13 +22,8 @@ body {
 header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     margin-bottom: 8px;
-}
-
-#now {
-    font-variant-numeric: tabular-nums;
-    opacity: 0.8;
 }
 
 /* Segmented picker (radio inputs styled as a horizontal control), used for

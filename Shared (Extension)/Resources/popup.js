@@ -7,7 +7,6 @@ import { mountEditor, mountModeToggle } from "./editor.js";
 const presets = document.getElementById("presets");
 const editor = document.getElementById("editor");
 const editToggle = document.getElementById("edit-toggle");
-const nowLabel = document.getElementById("now");
 const status = document.getElementById("status");
 const modeContainer = document.getElementById("mode");
 
@@ -92,7 +91,6 @@ function setBusy(value) {
 
 function showNow(size) {
     currentSize = size;
-    nowLabel.textContent = size === null ? "Now: –" : `Now: ${size.width}px`;
     highlight();
 }
 
@@ -118,7 +116,7 @@ async function refreshNow() {
     }
 }
 
-// Keep "Now" live if the window is resized while the popup stays open. The
+// Keep the highlight live if the window is resized while the popup stays open. The
 // popup can't observe the page's viewport directly, so poll the background.
 setInterval(() => {
     if (!busy && !document.hidden) refreshNow();
