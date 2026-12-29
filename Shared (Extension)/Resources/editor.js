@@ -7,6 +7,7 @@ import {
     getPresets, setPresets, resetPresets, onPresetsChanged, sanitize,
     MIN_WIDTH, MAX_WIDTH, MAX_LABEL_LENGTH,
     MODES, getMode, setMode, onModeChanged,
+    MEASURES, getMeasure, setMeasure, resetMeasure, onMeasureChanged,
 } from "./widths.js";
 
 export function mountEditor(container) {
@@ -17,6 +18,8 @@ export function mountEditor(container) {
     const root = document.createElement("div");
     root.className = "editor";
     container.replaceChildren(root);
+
+    const measureToggle = makeMeasureToggle();
 
     const sameList = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const hasFocus = () => root.contains(document.activeElement) && document.activeElement.tagName === "INPUT";
@@ -112,9 +115,12 @@ export function mountEditor(container) {
         reset.type = "button";
         reset.className = "reset";
         reset.textContent = "Reset to defaults";
-        reset.addEventListener("click", async () => render(await resetPresets()));
+        reset.addEventListener("click", async () => {
+            const [presets] = await Promise.all([resetPresets(), resetMeasure()]);
+            render(presets);
+        });
 
-        root.replaceChildren(list, makeRow({ width: "", height: "", label: "" }, true), reset);
+        root.replaceChildren(list, makeRow({ width: "", height: "", label: "" }, true), measureToggle, reset);
     }
 
     // Gather every row (including the "add" row), sanitize, and save.
@@ -156,11 +162,49 @@ export function mountEditor(container) {
     getPresets().then(render);
 }
 
+// "Measure by: [min-width | max-width]" segmented picker under the preset
+// list. Built once per editor and re-appended on every render, so it keeps
+// its state. Reflects (and writes) the global setting live.
+function makeMeasureToggle() {
+    const root = document.createElement("div");
+    root.className = "measure-toggle";
+    const caption = document.createElement("span");
+    caption.id = `measure-caption-${Math.random().toString(36).slice(2)}`;
+    caption.textContent = "Measure by:";
+    const segments = document.createElement("div");
+    segments.className = "segmented";
+    segments.setAttribute("role", "radiogroup");
+    segments.setAttribute("aria-labelledby", caption.id);
+    root.append(caption, segments);
+
+    const name = `measure-${Math.random().toString(36).slice(2)}`;
+    const inputs = [MEASURES.MIN, MEASURES.MAX].map((value) => {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = name;
+        input.value = value;
+        input.addEventListener("change", () => {
+            if (input.checked) setMeasure(value);
+        });
+        label.append(input, document.createTextNode(value));
+        segments.append(label);
+        return input;
+    });
+
+    const apply = (measure) => {
+        for (const input of inputs) input.checked = input.value === measure;
+    };
+    onMeasureChanged(apply);
+    getMeasure().then(apply);
+    return root;
+}
+
 // Segmented "Width only" / "Width and height" toggle, shared by the popup and
 // the options page. Reflects (and writes) the global mode live.
 export function mountModeToggle(container) {
     const root = document.createElement("div");
-    root.className = "mode-toggle";
+    root.className = "mode-toggle segmented";
     container.replaceChildren(root);
 
     const name = `mode-${Math.random().toString(36).slice(2)}`;

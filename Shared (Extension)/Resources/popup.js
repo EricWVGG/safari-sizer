@@ -1,4 +1,7 @@
-import { getPresets, onPresetsChanged, getMode, onModeChanged, MODES } from "./widths.js";
+import {
+    getPresets, onPresetsChanged, getMode, onModeChanged, MODES,
+    getMeasure, onMeasureChanged, MEASURES,
+} from "./widths.js";
 import { mountEditor, mountModeToggle } from "./editor.js";
 
 const presets = document.getElementById("presets");
@@ -9,11 +12,12 @@ const status = document.getElementById("status");
 const modeContainer = document.getElementById("mode");
 
 let tab = null;
-let currentWidth = null;
+let currentSize = null; // { width, height } of the viewport, or null if unknown
 let busy = false;
 let editorMounted = false;
 let mode = MODES.WIDTH_ONLY;
 let presetList = [];
+let measure = MEASURES.MIN;
 
 function renderPresets(list) {
     presetList = list;
@@ -41,13 +45,17 @@ function renderPresets(list) {
     highlight();
 }
 
-// Green outline on the preset matching the current width (±1px for zoom rounding);
-// if none matches, yellow outline on the closest preset below the current width.
-// This is always width-based: height has no effect on the outline.
+// Green outline on the preset matching the current width (±1px for zoom
+// rounding). If none matches, a green "this window" row is inserted between
+// the closest narrower and closest wider presets, and one of those neighbours
+// gets a yellow outline: the narrower one when measuring by min-width, the
+// wider one when measuring by max-width. Matching is always width-based.
 function highlight() {
+    presets.querySelector(".this-window")?.remove();
     const buttons = [...presets.querySelectorAll("button")];
-    for (const button of buttons) button.classList.remove("current", "below");
-    if (currentWidth === null) return;
+    for (const button of buttons) button.classList.remove("current", "near");
+    if (currentSize === null) return;
+    const currentWidth = currentSize.width;
 
     const match = buttons.find((button) => Math.abs(Number(button.dataset.width) - currentWidth) <= 1);
     if (match) {
@@ -56,11 +64,25 @@ function highlight() {
     }
 
     let below = null;
+    let above = null;
     for (const button of buttons) {
         const width = Number(button.dataset.width);
         if (width < currentWidth && (!below || width > Number(below.dataset.width))) below = button;
+        if (width > currentWidth && (!above || width < Number(above.dataset.width))) above = button;
     }
-    below?.classList.add("below");
+
+    const row = document.createElement("div");
+    row.className = "this-window";
+    const sizeText = document.createElement("span");
+    sizeText.className = "preset-width";
+    sizeText.textContent = mode === MODES.BOTH ? `${currentWidth} × ${currentSize.height}` : currentWidth;
+    const labelText = document.createElement("span");
+    labelText.className = "preset-label";
+    labelText.textContent = "this window";
+    row.append(sizeText, labelText);
+    presets.insertBefore(row, above); // above === null appends at the end
+
+    (measure === MEASURES.MAX ? above : below)?.classList.add("near");
 }
 
 function setBusy(value) {
@@ -68,9 +90,9 @@ function setBusy(value) {
     for (const button of presets.querySelectorAll("button")) button.disabled = value;
 }
 
-function showNow(width) {
-    currentWidth = width;
-    nowLabel.textContent = width === null ? "Now: –" : `Now: ${width}px`;
+function showNow(size) {
+    currentSize = size;
+    nowLabel.textContent = size === null ? "Now: –" : `Now: ${size.width}px`;
     highlight();
 }
 
@@ -87,8 +109,9 @@ async function refreshNow() {
     measuring = true;
     try {
         const result = await browser.runtime.sendMessage({ type: "measure", tabId: tab.id });
-        // Only touch the DOM when the width changed.
-        if (!measured || result !== currentWidth) showNow(result);
+        // Only touch the DOM when the size changed.
+        const changed = result?.width !== currentSize?.width || result?.height !== currentSize?.height;
+        if (!measured || changed) showNow(result ?? null);
         measured = true;
     } finally {
         measuring = false;
@@ -147,6 +170,10 @@ onModeChanged((newMode) => {
     mode = newMode;
     renderPresets(presetList);
 });
+onMeasureChanged((newMeasure) => {
+    measure = newMeasure;
+    highlight();
+});
 
 // Find the tab this popup belongs to. `currentWindow` isn't reliable here:
 // clicking the toolbar button of an unfocused window opens the popup on that
@@ -169,6 +196,6 @@ async function findTab() {
 }
 
 tab = await findTab();
-[mode, presetList] = await Promise.all([getMode(), getPresets()]);
+[mode, presetList, measure] = await Promise.all([getMode(), getPresets(), getMeasure()]);
 renderPresets(presetList);
 await Promise.all([refreshNow(), showLastError()]);

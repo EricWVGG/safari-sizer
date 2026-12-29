@@ -6,7 +6,8 @@ The Xcode project started as the stock Safari Web Extension template, trimmed to
 
 ## Features
 
-- **Toolbar popup** with a button for each preset, showing its width (and height, in "Width and height" mode, when the preset has one) and description. The current viewport width ("Now: 1187px") is shown, updating live if the window is resized while the popup is open, and the matching preset is highlighted — the outline is always width-based, regardless of mode.
+- **Toolbar popup** with a button for each preset, showing its width (and height, in "Width and height" mode, when the preset has one) and description. The current viewport width ("Now: 1187px") is shown, updating live if the window is resized while the popup is open, and the matching preset is highlighted — the outline is always width-based, regardless of mode. If no preset matches, a non-clickable "this window" row (outlined green, showing the current width, or width × height in "Width and height" mode) is inserted between the closest narrower and closest wider presets, and one neighbour is outlined yellow per the "Measure by" setting.
+- **Measure by: min-width / max-width** radios in the editor (under the preset list, in both the popup and the options page). With min-width (the default) the yellow outline goes on the closest narrower preset; with max-width, on the closest wider one. "Reset to defaults" sets it back to min-width.
 - **Width only / Width and height toggle**, shown in the popup (under the header) and on the options page, always in sync. Defaults to "Width only". In "Width and height" mode, clicking a preset without a height still only adjusts the width.
 - **The popup closes as soon as a preset is clicked**; the resize finishes in the background script.
 - **Editable presets**: width (required) + optional height + optional description. Edit them in the popup (Edit toggle) or on the full-page options page (Safari Settings → Extensions → Sizer for Safari → Settings, or the popup's "Settings…" link). Both stay in sync live. The height column is hidden while in "Width only" mode, but any heights already entered are kept.
@@ -21,7 +22,7 @@ The Xcode project started as the stock Safari Web Extension template, trimmed to
   | 1440 | Macbook Pro 14" |
   | 1600 | Macbook Pro 16" |
 
-- Presets and the mode are stored per device in `browser.storage.local` (deliberately **not** synced between devices).
+- Presets, the mode, and the Measure by setting are stored per device in `browser.storage.local` (deliberately **not** synced between devices).
 
 ## Layout
 
@@ -29,7 +30,7 @@ The Xcode project started as the stock Safari Web Extension template, trimmed to
 | --- | --- |
 | `Shared (Extension)/Resources/manifest.json` | MV3 manifest. Permissions: `storage`, `activeTab`, `scripting`. Declares the popup, background module, and `options_ui`. |
 | `Shared (Extension)/Resources/background.js` | Measures the page and resizes the window; serializes requests; reports failures. |
-| `Shared (Extension)/Resources/widths.js` | Preset model: `DEFAULT_PRESETS`, `getPresets`, `setPresets`, `resetPresets`, `sanitize`, `onPresetsChanged`; width/height mode: `MODES`, `getMode`, `setMode`, `onModeChanged`. |
+| `Shared (Extension)/Resources/widths.js` | Preset model: `DEFAULT_PRESETS`, `getPresets`, `setPresets`, `resetPresets`, `sanitize`, `onPresetsChanged`; width/height mode: `MODES`, `getMode`, `setMode`, `onModeChanged`; Measure by: `MEASURES`, `getMeasure`, `setMeasure`, `resetMeasure`, `onMeasureChanged`. |
 | `Shared (Extension)/Resources/editor.js` | `mountEditor(container)`: the shared preset editor used by the popup and the options page. `mountModeToggle(container)`: the shared "Width only" / "Width and height" toggle. |
 | `Shared (Extension)/Resources/popup.html/js/css` | Toolbar popup. `popup.css` also styles the editor and the options page. |
 | `Shared (Extension)/Resources/options.html/js` | Full-page settings editor. |
@@ -53,7 +54,7 @@ The Xcode project started as the stock Safari Web Extension template, trimmed to
 5. If the page can't be scripted (Start Page, other extensions' pages, denied sites), it uses the last known chrome size for that window per axis (cached in `storage.session`, or memory if unavailable), or `0`, and doesn't correct.
 6. On failure, sets a "!" badge on the toolbar button with the error as its tooltip. The next popup open shows the error and clears the badge.
 
-Messages handled by the background: `resize`, `measure` (returns `innerWidth` or `null`), `takeLastError`.
+Messages handled by the background: `resize`, `measure` (returns `{width, height}` of the viewport, or `null`), `takeLastError`.
 
 ## Conventions and gotchas
 
@@ -93,7 +94,7 @@ There are no automated tests. Build with Xcode (or the `BuildProject` tool), the
 
 See `docs/app-store.md` for the full checklist. Before preparing a new build for App Store Connect:
 
-- **TODO before the first release: explain the yellow and green outlines somewhere users will see them.** In the popup (`highlight()` in `popup.js`, colors `--match` / `--below` in `popup.css`), a **green** outline marks the preset matching the current viewport width (±1px), and if none matches, a **yellow** outline marks the closest preset *narrower* than the current width. Both are width-only, even in "Width and height" mode. Nothing in the UI explains this yet. Decide where the explanation goes (e.g. the popup, the options page, the App Store description, or the gist), then remove this item.
+- **TODO before the first release: explain the yellow and green outlines somewhere users will see them.** In the popup (`highlight()` in `popup.js`, colors `--match` / `--near` in `popup.css`), a **green** outline marks the preset matching the current viewport width (±1px), or, if none matches, the inserted "this window" row; a **yellow** outline then marks the closest preset *narrower* (Measure by: min-width) or *wider* (max-width) than the current width. Both are width-only, even in "Width and height" mode. Nothing in the UI explains this yet. Decide where the explanation goes (e.g. the popup, the options page, the App Store description, or the gist), then remove this item.
 
 - **Check the gist for changes.** The privacy policy and support page lives at https://gist.github.com/EricWVGG/0525242997e7c5a87e08aef9733590dd (it's both the Privacy Policy URL and the Support URL, and the app and options page link to it). `docs/privacy.md` is a copy of it, but the gist is edited directly on GitHub, so the two can drift. Compare them, and update `docs/privacy.md` to match the gist (not the other way round — the gist is the live version):
 

@@ -240,6 +240,6 @@ browser.runtime.onMessage.addListener((request) => {
         ]).then(() => error, () => error);
     }
     if (request?.type === "measure") {
-        return measure(request.tabId).then((m) => m?.inner ?? null);
+        return measure(request.tabId).then((m) => (m ? { width: m.inner, height: m.innerH } : null));
     }
 });

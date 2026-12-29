@@ -3,7 +3,7 @@
     --accent: #0a84ff;
     --error: #d70015;
     --match: #28a745;
-    --below: #e0b000;
+    --near: #e0b000;
 }
 
 body {
@@ -31,19 +31,20 @@ header {
     opacity: 0.8;
 }
 
-.mode-toggle {
+/* Segmented picker (radio inputs styled as a horizontal control), used for
+   the width/height mode and the Measure by setting. */
+.segmented {
     --segment-selected: #fff;
 
     display: flex;
     gap: 2px;
     padding: 2px;
-    margin-bottom: 8px;
     border: 1px solid rgb(128 128 128 / 0.3);
     border-radius: 8px;
     background: rgb(128 128 128 / 0.12);
 }
 
-.mode-toggle label {
+.segmented label {
     position: relative;
     display: flex;
     flex: 1;
@@ -57,22 +58,26 @@ header {
     user-select: none;
 }
 
-.mode-toggle label:has(input:checked) {
+.segmented label:has(input:checked) {
     background: var(--segment-selected);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
     font-weight: 600;
 }
 
-.mode-toggle label:has(input:focus-visible) {
+.segmented label:has(input:focus-visible) {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
 
-.mode-toggle input {
+.segmented input {
     position: absolute;
     margin: 0;
     opacity: 0;
     pointer-events: none;
+}
+
+.mode-toggle {
+    margin-bottom: 12px;
 }
 
 .presets {
@@ -81,7 +86,8 @@ header {
     gap: 6px;
 }
 
-.presets button {
+.presets button,
+.presets .this-window {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -126,8 +132,15 @@ header {
     font-weight: 600;
 }
 
-.presets button.below {
-    box-shadow: 0 0 0 2px var(--below);
+.presets button.near {
+    box-shadow: 0 0 0 2px var(--near);
+}
+
+/* Non-clickable row showing the current size when no preset matches it. */
+.presets .this-window {
+    box-shadow: 0 0 0 2px var(--match);
+    font-weight: 600;
+    cursor: default;
 }
 
 #status {
@@ -151,7 +164,7 @@ a {
 
 .editor ul {
     list-style: none;
-    margin: 0 0 6px;
+    margin: 0 0 12px;
     padding: 0;
 }
 
@@ -186,8 +199,19 @@ a {
     flex: none;
 }
 
+.editor .measure-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.editor .measure-toggle .segmented {
+    flex: 1;
+}
+
 .editor .reset {
-    margin-top: 6px;
+    margin-top: 12px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -195,10 +219,10 @@ a {
         --accent: #409cff;
         --error: #ff6961;
         --match: #30d158;
-        --below: #ffd60a;
+        --near: #ffd60a;
     }
 
-    .mode-toggle {
+    .segmented {
         --segment-selected: rgb(255 255 255 / 0.18);
     }
 }

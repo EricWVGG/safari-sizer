@@ -104,3 +104,40 @@ export function onModeChanged(callback) {
     browser.storage.onChanged.addListener(listener);
     return () => browser.storage.onChanged.removeListener(listener);
 }
+
+// --- measure-by setting ------------------------------------------------
+// Which neighbouring preset the popup outlines in yellow when the current
+// width matches none: the closest narrower one ("min-width", the default)
+// or the closest wider one ("max-width").
+
+export const MEASURES = { MIN: "min-width", MAX: "max-width" };
+
+const MEASURE_KEY = "measure";
+
+const sanitizeMeasure = (value) => (value === MEASURES.MAX ? MEASURES.MAX : MEASURES.MIN);
+
+export async function getMeasure() {
+    const stored = await browser.storage.local.get(MEASURE_KEY);
+    return sanitizeMeasure(stored[MEASURE_KEY]);
+}
+
+export async function setMeasure(measure) {
+    const value = sanitizeMeasure(measure);
+    await browser.storage.local.set({ [MEASURE_KEY]: value });
+    return value;
+}
+
+export async function resetMeasure() {
+    await browser.storage.local.remove(MEASURE_KEY);
+    return MEASURES.MIN;
+}
+
+// Calls back with the new setting whenever it changes.
+export function onMeasureChanged(callback) {
+    const listener = (changes, area) => {
+        if (area !== "local" || !(MEASURE_KEY in changes)) return;
+        callback(sanitizeMeasure(changes[MEASURE_KEY].newValue));
+    };
+    browser.storage.onChanged.addListener(listener);
+    return () => browser.storage.onChanged.removeListener(listener);
+}
